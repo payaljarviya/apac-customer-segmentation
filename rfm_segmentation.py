@@ -167,8 +167,8 @@ def chart_segment_overview(rfm):
     print("\n  === SEGMENT SUMMARY ===")
     for _, row in seg_stats.iterrows():
         print(f"  {row['Segment']:18s} | {row['Customers']:5,} customers ({row['Cust_Pct']:4.1f}%) "
-              f"| Revenue: ${row['Revenue']:,.0f} ({row['Rev_Pct']:4.1f}%) "
-              f"| Avg Order: ${row['Avg_Order_Value']:,.0f}")
+              f"| Revenue: £{row['Revenue']:,.0f} ({row['Rev_Pct']:4.1f}%) "
+              f"| Avg Order: £{row['Avg_Order_Value']:,.0f}")
 
     fig, axes = plt.subplots(1, 2, figsize=(14, 6))
     colors = [PALETTE.get(s, BLUE) for s in seg_stats['Segment']]
@@ -216,7 +216,7 @@ def chart_rfm_distributions(rfm):
     fig, axes = plt.subplots(1, 3, figsize=(15, 5))
     titles = ['Recency (days since last purchase)',
               'Frequency (number of orders)',
-              'Monetary Value ($)']
+              'Monetary Value (£)']
     cols   = ['Recency', 'Frequency', 'Monetary']
     colors_list = [NAVY, BLUE, ORANGE]
 
@@ -243,7 +243,8 @@ def chart_rfm_distributions(rfm):
 def chart_segment_heatmap(rfm):
     print("\n[3] Segment Profile Heatmap")
 
-    seg_means = rfm.groupby('Segment')[['R_Score', 'F_Score', 'M_Score']].mean()
+    seg_means = (rfm.assign(**{c: rfm[c].astype(int) for c in ['R_Score','F_Score','M_Score']})
+                 .groupby('Segment')[['R_Score', 'F_Score', 'M_Score']].mean())
     seg_means.columns = ['Recency Score', 'Frequency Score', 'Monetary Score']
     order = ['Champions', 'Loyal Customers', 'Potential', 'At Risk', 'Lost']
     seg_means = seg_means.reindex([s for s in order if s in seg_means.index])
@@ -274,11 +275,11 @@ def chart_aov_by_segment(rfm):
     colors = [PALETTE.get(s, BLUE) for s in aov.index]
     bars = ax.bar(aov.index, aov.values, color=colors, edgecolor='white')
     ax.set_title('Average Customer Lifetime Spend by Segment')
-    ax.set_ylabel('Average Total Spend ($)', color=GRAY)
+    ax.set_ylabel('Average Total Spend (£)', color=GRAY)
 
     for bar, val in zip(bars, aov.values):
         ax.text(bar.get_x() + bar.get_width()/2, bar.get_height() + 10,
-                f'${val:,.0f}', ha='center', va='bottom', fontsize=9, color=NAVY, fontweight='bold')
+                f'£{val:,.0f}', ha='center', va='bottom', fontsize=9, color=NAVY, fontweight='bold')
 
     ax.tick_params(axis='x', rotation=10)
     fig.tight_layout()
